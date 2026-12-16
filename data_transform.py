@@ -424,51 +424,51 @@ def plot_slj_asymmetry(df, athlete_name):
 
     if not main_data and pd.isna(rsi_nd) and pd.isna(rsi_d):
         return None
-        fig = plt.figure(figsize=(12, 9))
-gs = fig.add_gridspec(2, 1, height_ratios=[5, 1], hspace=0.3)
+fig = plt.figure(figsize=(30, 26))
+    gs = fig.add_gridspec(2, 1, height_ratios=[5, 1], hspace=0.15)
 
-ax1 = fig.add_subplot(gs[0])
-for i, (nd, dom, asym) in enumerate(main_data):
-    y = len(main_data) - 1 - i
-    ax1.plot([nd, dom], [y, y], color='gray', lw=2)
-    ax1.scatter(nd, y, s=180, color='#2e8b57', edgecolor='black', lw=1.5)
-    ax1.scatter(dom, y, s=180, color='#ff8c00', edgecolor='black', lw=1.5)
-    
-    if pd.notna(asym) and asym != 0:
-        ax1.text((nd + dom)/2, y + 0.25, f"{asym:.1f}%", ha='center', va='bottom',
-                 fontsize=11, fontweight='bold', color='green')
+    ax1 = fig.add_subplot(gs[0])
+    for i, (nd, dom, asym) in enumerate(main_data):
+        y = len(main_data) - 1 - i
+        ax1.plot([nd, dom], [y, y], color='gray', lw=3)
+        ax1.scatter(nd, y, s=4800, color='#2e8b57', edgecolor='black', lw=3)
+        ax1.scatter(dom, y, s=4800, color='#ff8c00', edgecolor='black', lw=3)
+        
+        if pd.notna(asym) and asym != 0:
+            ax1.text((nd + dom)/2, y + 0.3, f"{asym:.1f}%", ha='center', va='bottom',
+                     fontsize=80, fontweight='bold', color='green')
 
-ax1.set_yticks(range(len(main_data)))
-ax1.set_yticklabels(labels[::-1], fontsize=11, fontweight='bold')
-ax1.set_xlim(0, 160)
-ax1.set_xticks(np.arange(0, 161, 20))
-ax1.tick_params(axis='x', labelsize=10)
-ax1.grid(True, axis='x', alpha=0.4, linestyle='--')
+    ax1.set_yticks(range(len(main_data)))
+    ax1.set_yticklabels(labels[::-1], fontsize=80, fontweight='bold')
+    ax1.set_xlim(0, 160)
+    ax1.set_xticks(np.arange(0, 161, 20))
+    ax1.tick_params(axis='x', labelsize=85)
+    ax1.grid(True, axis='x', alpha=0.4, linestyle='--')
 
-ax2 = fig.add_subplot(gs[1])
-if pd.notna(rsi_nd) and pd.notna(rsi_d):
-    ax2.plot([rsi_nd, rsi_d], [0.5, 0.5], color='gray', lw=2)
-    ax2.scatter(rsi_nd, 0.5, s=180, color='#2e8b57', edgecolor='black', lw=1.5)
-    ax2.scatter(rsi_d, 0.5, s=180, color='#ff8c00', edgecolor='black', lw=1.5)
-    if pd.notna(rsi_a) and rsi_a != 0:
-        ax2.text((rsi_nd + rsi_d)/2, 0.65, f"{rsi_a:.1f}%", ha='center', va='bottom',
-                 fontsize=11, fontweight='bold', color='green')
+    ax2 = fig.add_subplot(gs[1])
+    if pd.notna(rsi_nd) and pd.notna(rsi_d):
+        ax2.plot([rsi_nd, rsi_d], [0.5, 0.5], color='gray', lw=3)
+        ax2.scatter(rsi_nd, 0.5, s=4800, color='#2e8b57', edgecolor='black', lw=3)
+        ax2.scatter(rsi_d, 0.5, s=4800, color='#ff8c00', edgecolor='black', lw=3)
+        if pd.notna(rsi_a) and rsi_a != 0:
+            ax2.text((rsi_nd + rsi_d)/2, 0.52, f"{rsi_a:.1f}%", ha='center', va='bottom',
+                     fontsize=80, fontweight='bold', color='green')
 
-ax2.set_yticks([0.5])
-ax2.set_yticklabels(['RSI-modified (Imp-Mom) (m/s)'], fontsize=11, fontweight='bold')
-ax2.set_xlim(0, 1.0)
-ax2.set_xticks(np.arange(0, 1.01, 0.1))
-ax2.tick_params(axis='x', labelsize=10)
+    ax2.set_yticks([0.5])
+    ax2.set_yticklabels(['RSI-modified (Imp-Mom) (m/s)'], fontsize=80, fontweight='bold')
+    ax2.set_xlim(0, 1.0)
+    ax2.set_xticks(np.arange(0, 1.01, 0.1))
+    ax2.tick_params(axis='x', labelsize=85)
 
-legend_elements = [
-    Patch(facecolor='#2e8b57', edgecolor='black', label='Non-Dominant'),
-    Patch(facecolor='#ff8c00', edgecolor='black', label='Dominant')
-]
-ax1.legend(handles=legend_elements, loc='upper left', bbox_to_anchor=(0.01, 0.98),
-           fontsize=10, frameon=True)
+    legend_elements = [
+        Patch(facecolor='#2e8b57', edgecolor='black', label='Non-Dominant'),
+        Patch(facecolor='#ff8c00', edgecolor='black', label='Dominant')
+    ]
+    ax1.legend(handles=legend_elements, loc='upper left', bbox_to_anchor=(0.01, 0.98),
+               fontsize=80, frameon=True, fancybox=True, shadow=True)
 
-plt.tight_layout()
-return fig
+    plt.tight_layout()
+    return fig
 # Single leg hoop jump
 def plot_slh_rsi(df, athlete_name):
     """
