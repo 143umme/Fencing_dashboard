@@ -35,7 +35,7 @@ df = st.session_state.df_main
 iso_df = st.session_state.df_iso
 
 # Import all your plotting functions
-from data_transform import (
+from data_transform import(
     plot_jump_height, plot_peak_power_bw,
     plot_sl_board_jump, plot_knee_to_wall,
     plot_slj_asymmetry, plot_slh_rsi,
