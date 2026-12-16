@@ -425,7 +425,7 @@ def plot_slj_asymmetry(df, athlete_name):
     if not main_data and pd.isna(rsi_nd) and pd.isna(rsi_d):
         return None
 
-    fig = plt.figure(figsize=(12, 10))
+    fig = plt.figure(figsize=(50, 46))
     gs = fig.add_gridspec(2, 1, height_ratios=[5, 1], hspace=0.15)
 
     ax1 = fig.add_subplot(gs[0])
