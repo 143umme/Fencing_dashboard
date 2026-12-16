@@ -371,14 +371,12 @@ def plot_knee_to_wall(df, athlete_name):
 def plot_slj_asymmetry(df, athlete_name):
     df = df.copy()
     df.columns = df.columns.str.replace('\xa0', ' ', regex=False).str.strip()
-    print("Cleaned columns:", df.columns.tolist())
 
     row = df[df['Athletes'] == athlete_name]
     if row.empty:
         return None
     athlete = row.iloc[0]
 
-    # EXACT COLUMN NAMES FROM YOUR EXCEL FILE
     metrics = [
         ('SLJ MEAN Non Dominant Landing impulse (N/s)', 'SLJ MEAN Dominant Landing impulse (N/s)', 
          'SLJ MEAN Non Dominant/Dominant Landing impulse ASYM %', 'Landing impulse (N/s)'),
@@ -389,10 +387,9 @@ def plot_slj_asymmetry(df, athlete_name):
         ('SLJ MEAN Non Dominant Peak Power / BM  (W/kg)', 'SLJ MEAN Dominant Peak Power / BM  (W/kg)', 
          'SLJ MEAN Non Dominant/Dominant Peak Power / BM  ASYM %', 'Peak Power / BM (W/kg)'),
         ('SLJ MEAN Non Dominant Jump Height (Imp-Mom)  (cm)', 'SLJ MEAN Dominant Jump Height (Imp-Mom)  (cm)', 
-         'SLJ MEAN Non Dominant/Dominant Jump Height (Imp-Mom)  ASYM %', 'Jump Height (cm)'),  # ← TWO SPACES HERE
+         'SLJ MEAN Non Dominant/Dominant Jump Height (Imp-Mom)  ASYM %', 'Jump Height (cm)'),
     ]
 
-    # RSI — EXACT FROM YOUR DATA
     rsi_non_dom = 'SLJ MEAN Non Dominant RSI-modified (Imp-Mom) (m/s)'
     rsi_dom = 'SLJ MEAN Dominant RSI-modified (Imp-Mom) (m/s)'
     rsi_asym = 'SLJ MEAN Non Dominant/Dominant RSI-modified (Imp-Mom) ASYM %'
@@ -403,13 +400,7 @@ def plot_slj_asymmetry(df, athlete_name):
     for nd_col, dom_col, asym_col, label in metrics:
         nd = pd.to_numeric(athlete.get(nd_col), errors='coerce')
         dom = pd.to_numeric(athlete.get(dom_col), errors='coerce')
-        asym_raw = athlete.get(asym_col)
-        
-        # DEBUG: Print what we found
-        # print(f"Looking for: {asym_col}")
-        # print(f"Found: {asym_raw}")
-
-        asym = pd.to_numeric(asym_raw, errors='coerce')
+        asym = pd.to_numeric(athlete.get(asym_col), errors='coerce')
 
         if pd.isna(nd) or pd.isna(dom):
             continue
@@ -417,58 +408,58 @@ def plot_slj_asymmetry(df, athlete_name):
         main_data.append((nd, dom, asym))
         labels.append(label)
 
-    # RSI
     rsi_nd = pd.to_numeric(athlete.get(rsi_non_dom), errors='coerce')
     rsi_d = pd.to_numeric(athlete.get(rsi_dom), errors='coerce')
     rsi_a = pd.to_numeric(athlete.get(rsi_asym), errors='coerce')
 
     if not main_data and pd.isna(rsi_nd) and pd.isna(rsi_d):
         return None
- fig = plt.figure(figsize=(12, 9))
-gs = fig.add_gridspec(2, 1, height_ratios=[5, 1], hspace=0.3)
 
-ax1 = fig.add_subplot(gs[0])
-for i, (nd, dom, asym) in enumerate(main_data):
-    y = len(main_data) - 1 - i
-    ax1.plot([nd, dom], [y, y], color='gray', lw=2)
-    ax1.scatter(nd, y, s=180, color='#2e8b57', edgecolor='black', lw=1.5)
-    ax1.scatter(dom, y, s=180, color='#ff8c00', edgecolor='black', lw=1.5)
-    
-    if pd.notna(asym) and asym != 0:
-        ax1.text((nd + dom)/2, y + 0.25, f"{asym:.1f}%", ha='center', va='bottom',
-                 fontsize=11, fontweight='bold', color='green')
+    fig = plt.figure(figsize=(11, 8))
+    gs = fig.add_gridspec(2, 1, height_ratios=[5, 1], hspace=0.35)
 
-ax1.set_yticks(range(len(main_data)))
-ax1.set_yticklabels(labels[::-1], fontsize=11, fontweight='bold')
-ax1.set_xlim(0, 160)
-ax1.set_xticks(np.arange(0, 161, 20))
-ax1.tick_params(axis='x', labelsize=10)
-ax1.grid(True, axis='x', alpha=0.4, linestyle='--')
+    ax1 = fig.add_subplot(gs[0])
+    for i, (nd, dom, asym) in enumerate(main_data):
+        y = len(main_data) - 1 - i
+        ax1.plot([nd, dom], [y, y], color='gray', lw=2)
+        ax1.scatter(nd, y, s=150, color='#2e8b57', edgecolor='black', lw=1.2)
+        ax1.scatter(dom, y, s=150, color='#ff8c00', edgecolor='black', lw=1.2)
+        
+        if pd.notna(asym) and asym != 0:
+            ax1.text((nd + dom)/2, y + 0.22, f"{asym:.1f}%", ha='center', va='bottom',
+                     fontsize=10, fontweight='bold', color='green')
 
-ax2 = fig.add_subplot(gs[1])
-if pd.notna(rsi_nd) and pd.notna(rsi_d):
-    ax2.plot([rsi_nd, rsi_d], [0.5, 0.5], color='gray', lw=2)
-    ax2.scatter(rsi_nd, 0.5, s=180, color='#2e8b57', edgecolor='black', lw=1.5)
-    ax2.scatter(rsi_d, 0.5, s=180, color='#ff8c00', edgecolor='black', lw=1.5)
-    if pd.notna(rsi_a) and rsi_a != 0:
-        ax2.text((rsi_nd + rsi_d)/2, 0.65, f"{rsi_a:.1f}%", ha='center', va='bottom',
-                 fontsize=11, fontweight='bold', color='green')
+    ax1.set_yticks(range(len(main_data)))
+    ax1.set_yticklabels(labels[::-1], fontsize=10, fontweight='bold')
+    ax1.set_xlim(0, 160)
+    ax1.set_xticks(np.arange(0, 161, 20))
+    ax1.tick_params(axis='x', labelsize=9)
+    ax1.grid(True, axis='x', alpha=0.4, linestyle='--')
 
-ax2.set_yticks([0.5])
-ax2.set_yticklabels(['RSI-modified (Imp-Mom) (m/s)'], fontsize=11, fontweight='bold')
-ax2.set_xlim(0, 1.0)
-ax2.set_xticks(np.arange(0, 1.01, 0.1))
-ax2.tick_params(axis='x', labelsize=10)
+    ax2 = fig.add_subplot(gs[1])
+    if pd.notna(rsi_nd) and pd.notna(rsi_d):
+        ax2.plot([rsi_nd, rsi_d], [0.5, 0.5], color='gray', lw=2)
+        ax2.scatter(rsi_nd, 0.5, s=150, color='#2e8b57', edgecolor='black', lw=1.2)
+        ax2.scatter(rsi_d, 0.5, s=150, color='#ff8c00', edgecolor='black', lw=1.2)
+        if pd.notna(rsi_a) and rsi_a != 0:
+            ax2.text((rsi_nd + rsi_d)/2, 0.62, f"{rsi_a:.1f}%", ha='center', va='bottom',
+                     fontsize=10, fontweight='bold', color='green')
 
-legend_elements = [
-    Patch(facecolor='#2e8b57', edgecolor='black', label='Non-Dominant'),
-    Patch(facecolor='#ff8c00', edgecolor='black', label='Dominant')
-]
-ax1.legend(handles=legend_elements, loc='upper left', bbox_to_anchor=(0.01, 0.98),
-           fontsize=10, frameon=True)
+    ax2.set_yticks([0.5])
+    ax2.set_yticklabels(['RSI-modified (Imp-Mom) (m/s)'], fontsize=10, fontweight='bold')
+    ax2.set_xlim(0, 1.0)
+    ax2.set_xticks(np.arange(0, 1.01, 0.1))
+    ax2.tick_params(axis='x', labelsize=9)
 
-plt.tight_layout()
-return fig       
+    legend_elements = [
+        Patch(facecolor='#2e8b57', edgecolor='black', label='Non-Dominant'),
+        Patch(facecolor='#ff8c00', edgecolor='black', label='Dominant')
+    ]
+    ax1.legend(handles=legend_elements, loc='upper left', bbox_to_anchor=(0.01, 0.98),
+               fontsize=9, frameon=True)
+
+    plt.tight_layout()
+    return fig      
 # Single leg hoop jump
 def plot_slh_rsi(df, athlete_name):
     """
